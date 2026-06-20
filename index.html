@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音频频谱可视化与水印嵌入</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 音频频谱可视化与水印嵌入</h1>
+            <p class="subtitle">支持 MP3 / WAV 音频播放 · 频谱波形 · 3D频谱柱状图 · 频域扩频水印</p>
+        </header>
+
+        <div class="main-content">
+            <div class="visualization-panel">
+                <div class="visualization-header">
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" data-tab="spectrum3d">3D频谱柱状图</button>
+                        <button class="tab-btn" data-tab="waveform">频谱波形</button>
+                    </div>
+                </div>
+                
+                <div class="visualization-container">
+                    <div id="spectrum3d" class="visualization-tab active">
+                        <canvas id="canvas3d"></canvas>
+                    </div>
+                    <div id="waveform" class="visualization-tab">
+                        <canvas id="waveformCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="control-section">
+                    <h3>📁 音频文件</h3>
+                    <div class="file-upload">
+                        <input type="file" id="audioFile" accept=".mp3,.wav,audio/*" />
+                        <label for="audioFile" class="upload-btn">选择音频文件</label>
+                        <span id="fileName" class="file-name">未选择文件</span>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>🎛️ 播放控制</h3>
+                    <div class="player-controls">
+                        <button id="playBtn" class="control-btn play-btn" disabled>
+                            <span id="playIcon">▶</span>
+                        </button>
+                        <button id="stopBtn" class="control-btn" disabled>⏹</button>
+                        <div class="progress-container">
+                            <span id="currentTime">0:00</span>
+                            <div class="progress-bar">
+                                <div id="progress" class="progress-fill"></div>
+                            </div>
+                            <span id="duration">0:00</span>
+                        </div>
+                    </div>
+                    <div class="volume-control">
+                        <span>🔊</span>
+                        <input type="range" id="volume" min="0" max="100" value="70" />
+                        <span id="volumeValue">70%</span>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>🔐 频域水印</h3>
+                    <div class="watermark-form">
+                        <div class="form-group">
+                            <label for="userId">用户ID (字符串数据)</label>
+                            <input type="text" id="userId" placeholder="请输入要嵌入的用户ID" value="user_12345" />
+                        </div>
+                        <div class="form-group">
+                            <label for="watermarkStrength">水印强度</label>
+                            <input type="range" id="watermarkStrength" min="1" max="100" value="30" />
+                            <span id="strengthValue">30%</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="spreadFactor">扩频因子</label>
+                            <input type="range" id="spreadFactor" min="4" max="32" value="16" step="2" />
+                            <span id="spreadValue">16</span>
+                        </div>
+                        
+                        <div class="realtime-toggle">
+                            <label class="switch-label">
+                                <input type="checkbox" id="realtimeWatermark" />
+                                <span class="switch-text">
+                                    <strong>⚡ 实时水印模式</strong>
+                                    <small>播放时直接嵌入，无需等待</small>
+                                </span>
+                            </label>
+                        </div>
+                        
+                        <div id="realtimeControls" class="realtime-controls" style="display:none;">
+                            <div class="recording-status">
+                                <span id="recordIndicator" class="record-indicator">⏺</span>
+                                <span id="recordStatus">待机中</span>
+                                <span id="recordTime">00:00</span>
+                            </div>
+                            <button id="recordBtn" class="action-btn record-btn" disabled>
+                                ⏺ 录制带水印音频
+                            </button>
+                            <button id="stopRecordBtn" class="action-btn secondary" disabled style="display:none;">
+                                ⏹ 停止并保存
+                            </button>
+                        </div>
+                        
+                        <button id="embedBtn" class="action-btn" disabled>
+                            🔒 离线嵌入水印并下载
+                        </button>
+                        <button id="detectBtn" class="action-btn secondary" disabled>
+                            🔍 检测水印
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>📊 可视化设置</h3>
+                    <div class="form-group">
+                        <label for="barCount">频谱柱数量</label>
+                        <input type="range" id="barCount" min="32" max="256" value="128" step="8" />
+                        <span id="barCountValue">128</span>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="showWaveform" checked /> 显示波形
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="statusBar" class="status-bar">
+            <span id="statusText">请选择一个音频文件开始</span>
+        </div>
+
+        <div id="resultModal" class="modal">
+            <div class="modal-content">
+                <h3 id="modalTitle">检测结果</h3>
+                <p id="modalMessage"></p>
+                <button id="closeModal" class="action-btn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audio" crossorigin="anonymous"></audio>
+    
+    <script src="app.js"></script>
+</body>
+</html>
